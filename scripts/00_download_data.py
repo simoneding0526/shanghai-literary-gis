@@ -7,7 +7,8 @@
 
 运行（用 QGIS 自带的 Python）：
   "C:\\Program Files\\QGIS 3.44.15\\bin\\python-qgis-ltr.bat" -X utf8 00_download_data.py
-全部下载约 1.3 GB（解压后约 650 MB），1928 年那幅地图最大，网速慢时需要较长时间。
+历史地图优先从本仓库的 GitHub Release 下载（约 230 MB，解压后约 650 MB），
+下载失败时自动改从斯坦福下载（约 1.3 GB）。1928 年那幅最大，网速慢时需要较长时间。
 """
 import sys
 import urllib.request
@@ -18,13 +19,15 @@ ROOT = Path(__file__).resolve().parents[1]
 STACKS = "https://stacks.stanford.edu/object/{}"
 UA = {"User-Agent": "Mozilla/5.0 (research script)"}
 
-MAPS = {   # 文件夹名: 斯坦福 druid
-    "1926_中区与法租界街道图": "ph802gv3518",
-    "1926_北区东区街道图": "mm029kc5411",
-    "1931_新上海地图": "xx177jt7908",
-    "1928_租界扩张图": "qc372gw5495",
-    "1949前主要建筑_矢量": "pz281fq4592",
+MAPS = {   # 文件夹名: (斯坦福 druid, 本仓库 Release 里的数据包)
+    "1926_中区与法租界街道图": ("ph802gv3518", "map_1926_central_french.zip"),
+    "1926_北区东区街道图": ("mm029kc5411", "map_1926_north_east.zip"),
+    "1931_新上海地图": ("xx177jt7908", "map_1931_new_shanghai.zip"),
+    "1928_租界扩张图": ("qc372gw5495", "map_1928_concessions.zip"),
+    "1949前主要建筑_矢量": ("pz281fq4592", "buildings_pre1949.zip"),
 }
+# 本仓库 Release 中已整理好的数据包（体积约为斯坦福原始下载的一半），失败时改从斯坦福下载
+RELEASE = "https://github.com/simoneding0526/shanghai-literary-gis/releases/download/data-v1/{}"
 BOUNDARIES = {
     "公共租界_1846-1848": "xf355fd0495",
     "公共租界_1848-1863": "vx021mh6661",
@@ -67,10 +70,27 @@ def get_druid(folder: Path, druid: str):
             f.unlink()
 
 
+def get_map(folder: Path, druid: str, asset: str):
+    if folder.exists() and (any(folder.glob("*.tif")) or any(folder.glob("*.shp"))):
+        print(f"  已存在，跳过：{folder.name}")
+        return
+    z = folder.parent / asset
+    try:
+        print(f"  从 GitHub Release 下载 {folder.name}")
+        fetch(RELEASE.format(asset), z)
+        with zipfile.ZipFile(z) as zf:          # 数据包里自带同名文件夹
+            zf.extractall(folder.parent)
+        z.unlink()
+    except Exception as e:                       # 网络问题等：改从斯坦福下载
+        print(f"  GitHub 下载失败（{e}），改从斯坦福下载")
+        z.unlink(missing_ok=True)
+        get_druid(folder, druid)
+
+
 def main():
     print("历史底图：")
-    for name, druid in MAPS.items():
-        get_druid(ROOT / "历史底图" / name, druid)
+    for name, (druid, asset) in MAPS.items():
+        get_map(ROOT / "历史底图" / name, druid, asset)
     print("边界数据：")
     for name, druid in BOUNDARIES.items():
         get_druid(ROOT / "边界数据" / name, druid)
