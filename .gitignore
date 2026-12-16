@@ -1,0 +1,25 @@
+# ---- 体积大的原始数据：运行 scripts/00_download_data.py 自动下载 ----
+历史底图/
+OSM/
+
+# ---- 由脚本生成的文件 ----
+预览/
+__pycache__/
+*.part
+
+# ---- 未获公开再发布授权的数据（来源：Shanghai Story Map / 《上海地名志》）----
+# 运行 scripts/02_build_vector_base.py 会在本地自动下载并生成
+地名/streetnames_page.html
+地名/历史路名表.csv
+地名/道路匹配_未匹配清单.csv
+矢量底图/历史道路.gpkg
+
+# ---- QGIS / 系统临时文件 ----
+*.qgz~
+*.qgs~
+*.gpkg-wal
+*.gpkg-shm
+*.gpkg-journal
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,90 @@
+"""
+下载本项目用到的原始数据（已存在的会自动跳过）。
+
+  历史底图/   斯坦福 Virtual Shanghai 配准历史地图（公共领域）+ 1949 前主要建筑（CC BY 4.0）
+  边界数据/   Henriot 租界各期边界（CC BY 3.0）——仓库里已自带，缺失时才下载
+  OSM/        Geofabrik 上海 OpenStreetMap 数据（ODbL）
+
+运行（用 QGIS 自带的 Python）：
+  "C:\\Program Files\\QGIS 3.44.15\\bin\\python-qgis-ltr.bat" -X utf8 00_download_data.py
+全部下载约 1.3 GB（解压后约 650 MB），1928 年那幅地图最大，网速慢时需要较长时间。
+"""
+import sys
+import urllib.request
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+STACKS = "https://stacks.stanford.edu/object/{}"
+UA = {"User-Agent": "Mozilla/5.0 (research script)"}
+
+MAPS = {   # 文件夹名: 斯坦福 druid
+    "1926_中区与法租界街道图": "ph802gv3518",
+    "1926_北区东区街道图": "mm029kc5411",
+    "1931_新上海地图": "xx177jt7908",
+    "1928_租界扩张图": "qc372gw5495",
+    "1949前主要建筑_矢量": "pz281fq4592",
+}
+BOUNDARIES = {
+    "公共租界_1846-1848": "xf355fd0495",
+    "公共租界_1848-1863": "vx021mh6661",
+    "公共租界_1863-1899": "kc273nh3472",
+    "公共租界_1899-1943扩张区": "yp257hp8403",
+    "法租界_1849-1861": "hg271jy4530",
+    "法租界_1861-1900": "dd431bc0012",
+    "法租界_1900-1914": "rc288nn2534",
+    "法租界_1914-1943": "tm120yc5978",
+}
+OSM_URL = "https://download.geofabrik.de/asia/china/shanghai-latest.osm.pbf"
+DUPLICATE_SUFFIXES = ("_cog.tif", ".jp2", ".fgb", ".pmtiles")   # 同一数据的其他格式，不需要
+
+
+def fetch(url, dest: Path):
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r, open(tmp, "wb") as fh:
+        done = 0
+        while chunk := r.read(1 << 20):
+            fh.write(chunk)
+            done += len(chunk)
+            print(f"\r    {done / 1e6:,.0f} MB", end="", flush=True)
+    print()
+    tmp.replace(dest)
+
+
+def get_druid(folder: Path, druid: str):
+    if folder.exists() and (any(folder.glob("*.tif")) or any(folder.glob("*.shp"))):
+        print(f"  已存在，跳过：{folder.name}")
+        return
+    print(f"  下载 {folder.name}（{druid}）")
+    z = folder / f"{druid}.zip"
+    fetch(STACKS.format(druid), z)
+    with zipfile.ZipFile(z) as zf:
+        zf.extractall(folder)
+    z.unlink()
+    for f in folder.iterdir():
+        if f.name.endswith(DUPLICATE_SUFFIXES):
+            f.unlink()
+
+
+def main():
+    print("历史底图：")
+    for name, druid in MAPS.items():
+        get_druid(ROOT / "历史底图" / name, druid)
+    print("边界数据：")
+    for name, druid in BOUNDARIES.items():
+        get_druid(ROOT / "边界数据" / name, druid)
+    print("OSM：")
+    pbf = ROOT / "OSM" / "shanghai-latest.osm.pbf"
+    if pbf.exists():
+        print("  已存在，跳过")
+    else:
+        fetch(OSM_URL, pbf)
+    print("完成。")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit("已中断；再次运行会从未完成的文件继续（已完成的会跳过）。")
