@@ -96,11 +96,42 @@ def get_map(folder: Path, druid: str, asset: str):
             get_druid(ROOT / "历史底图" / STANFORD_1918[0], STANFORD_1918[1])
 
 
+def _report_has(path: Path, key: str):
+    return path.exists() and key in path.read_text(encoding="utf-8")
+
+
+# 底本的更新版：旧版已下载过时，按标志文件判断是否需要补下（覆盖旧文件）
+UPDATES = [
+    ("1918_上海地图", "map_1918_ncdn.zip",          # 2026-12：增加「对照现代地理校正」
+     lambda d: _report_has(d / "配准报告.json", "第二步_对照现代地理校正"), "04_georef_1918.py"),
+    ("1928_租界扩张图", "map_1928_corrected.zip",   # 2026-12：校正西北部偏差
+     lambda d: (d / "Shanghai_1928_corrected.tif").exists(), "05_refine_1928.py"),
+]
+
+
+def get_updates():
+    for name, asset, ok, script in UPDATES:
+        folder = ROOT / "历史底图" / name
+        if not folder.exists() or ok(folder):
+            continue
+        z = folder.parent / asset
+        try:
+            print(f"  下载更新版 {name}")
+            fetch(RELEASE.format(asset), z)
+            with zipfile.ZipFile(z) as zf:
+                zf.extractall(folder.parent)
+            z.unlink()
+        except Exception as e:
+            z.unlink(missing_ok=True)
+            print(f"  更新版下载失败（{e}）；可以稍后重试，或自己运行 scripts/{script} 生成")
+
+
 def main():
     print("历史底图：")
     maps = dict(MAPS, **OLD_MAPS) if "--all" in sys.argv else MAPS
     for name, (druid, asset) in maps.items():
         get_map(ROOT / "历史底图" / name, druid, asset)
+    get_updates()
     if "--all" in sys.argv:
         get_druid(ROOT / "历史底图" / STANFORD_1918[0], STANFORD_1918[1])
     print("边界数据：")

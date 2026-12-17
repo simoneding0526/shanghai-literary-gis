@@ -49,7 +49,9 @@ GIS/
 │  ├─ 01_inspect_and_preview.py  检查历史地图坐标，生成叠加预览网页
 │  ├─ 02_build_vector_base.py    生成矢量底图（分区、河流、城墙、历史道路）
 │  ├─ 03_project_and_preview.py  切历史底本瓦片，生成中英文 QGIS 工程和网页预览
-│  └─ 04_georef_1918.py          配准 1918 年高清地图（一般不用重跑，结果在 Release 里）
+│  ├─ 04_georef_1918.py          配准 1918 年高清地图（一般不用重跑，结果在 Release 里）
+│  ├─ 05_refine_1928.py          校正 1928 年图西北部的偏差（结果在 Release 里）
+│  └─ 1928_校正点.csv            05 用的人工读数
 ├─ 边界数据/                  租界各期边界（Henriot / Stanford，仓库自带）
 ├─ 矢量底图/
 │  ├─ 底图.gpkg               分区、租界分期、河流、城墙旧址、研究范围（仓库自带）
@@ -89,7 +91,7 @@ GIS/
 | 数据 | 来源 | 许可 |
 |---|---|---|
 | 1918 年《Map of Shanghai》（North-China Daily News & Herald 出版，工部局许可） | 扫描：Library of Congress, Geography and Map Division（G7824.S2 1918 .W3）；配准参考：Virtual Shanghai / Stanford（<https://purl.stanford.edu/wj954zx7303>）；本项目将配准转移到高清扫描上（04 脚本） | 公共领域 |
-| 1928 年上海租界扩张图（及 1926、1931 年参考图） | Virtual Shanghai Project，存于 Stanford Digital Repository（如 <https://purl.stanford.edu/qc372gw5495>） | 公共领域 |
+| 1928 年上海租界扩张图（及 1926、1931 年参考图） | Virtual Shanghai Project，存于 Stanford Digital Repository（如 <https://purl.stanford.edu/qc372gw5495>）；本项目校正了 1928 年图西北部的配准（05 脚本） | 公共领域 |
 | 租界各期边界 | Christian Henriot, Stanford Center for Interdisciplinary Research, *Grave Reform in Modern China*（如 <https://purl.stanford.edu/yp257hp8403>） | CC BY 3.0 |
 | 1949 年前主要建筑 | ENP-China Project, Benoît Maré（<https://purl.stanford.edu/pz281fq4592>） | CC BY 4.0 |
 | 河流、城墙旧址、道路几何 | © OpenStreetMap contributors，经 Geofabrik 下载 | ODbL 1.0 |

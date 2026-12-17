@@ -1,0 +1,18 @@
+点名,地点,x_utm51n,y_utm51n,偏差东_米,偏差北_米,说明
+N05,Brenan Road x Jessfield Road（长宁路 x 万航渡路）,349796.8,3456284.9,-52,40,五岔路口，1928 图上明显偏西北
+N07,Connaught Road x Jessfield Road（康定路 x 万航渡路）,349975.4,3456189.0,-18,25,
+N06,Connaught Road x Singapore Road（康定路 x 余姚路）,350109.6,3456280.4,-10,30,
+N03,Penang Road x Robison Road（安远路 x 长寿路）,350152.1,3456939.5,-37,30,读数把握中等
+C02a,苏州河 中山公园段 河道中线,349327.5,3456087.8,-28,24,按河道法向偏移估计
+C03a,苏州河 曹家渡段 河道中线,350089.0,3457334.0,-21,21,按河道法向偏移估计
+C03c,苏州河 曹家渡北 河道中线,350089.0,3457999.0,0,28,按河道法向偏移估计
+X03,Fraser Road x Jernigan Road（伊犁路 x 仙霞路）,347991.4,3453498.9,-52,42,越界筑路，图上可能为规划线位
+N04,Jessfield Road x Kinnear Road（万航渡路 x 武定西路）,350439.0,3455905.2,0,0,
+N01,Brenan Road x Edinburgh Road（长宁路 x 江苏路）,349808.8,3455727.4,0,0,
+W09,Edinburgh Road x Kinnear Road（江苏路 x 武定西路）,349929.9,3455598.9,0,0,
+W15,Avenue Amherst x Keswick Road（新华路 x 凯旋路）,348814.3,3453678.2,0,0,
+N02,Hart Road x Robison Road（常德路 x 长寿路）,350789.5,3457512.7,-7,5,
+W02,Gordon Road x Robison Road（江宁路 x 长寿路）,351345.9,3457903.6,0,0,
+W04,Bubbling Well Road x Tifong Road（南京西路 x 乌鲁木齐北路）,351253.1,3455401.6,0,0,
+C04a,苏州河 长寿路桥东 河道中线,351137.0,3458877.0,0,5,
+X01,Avenue Road x Park Road（北京西路 x 黄河路）,353856.7,3456988.7,5,0,

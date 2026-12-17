@@ -25,7 +25,9 @@ BASE_MAPS = [
                                    if p.exists()), MAP_DIR / "1918_上海地图" / "Shanghai_1918_NCDN.tif"),
      "zh": "1918 上海地图（字林西报，工部局许可出版）",
      "en": "Map of Shanghai, 1918 (North-China Daily News & Herald)"},
-    {"key": "1928", "file": MAP_DIR / "1928_租界扩张图" / "ID_33.tif",
+    {"key": "1928", "file": next((p for p in (MAP_DIR / "1928_租界扩张图" / "Shanghai_1928_corrected.tif",
+                                              MAP_DIR / "1928_租界扩张图" / "ID_33.tif")   # 校正版缺失时退回 Stanford 原版
+                                   if p.exists()), MAP_DIR / "1928_租界扩张图" / "ID_33.tif"),
      "zh": "1928 上海租界扩张图",
      "en": "Plan of Shanghai, 1928 (concession extensions)"},
 ]
@@ -364,11 +366,15 @@ def build_preview(lang):
             p = ft["properties"]
             p["租界"], p["时期"] = period_en(p["租界"], p["时期"]).rsplit(" ", 1)
         if roads:
-            match_en = {"已匹配": "matched", "需裁剪": "partial (needs trimming)"}
+            seg_en = {"东段": "east", "西段": "west", "南段": "south", "北段": "north", "中段": "middle"}
             roads["features"] = [ft for ft in roads["features"] if ft["properties"]["旧名_外文"]]
             for ft in roads["features"]:
                 p = ft["properties"]
-                p["匹配状态"] = match_en.get(p["匹配状态"], p["匹配状态"])
+                s = p["匹配状态"] or ""
+                if s == "整条匹配":
+                    p["匹配状态"] = "whole street"
+                elif "需裁剪" in s:     # 「整条匹配·需裁剪为东段」：只对应今天这条路的一段
+                    p["匹配状态"] = f"needs trimming to {seg_en.get(s[-2:], s[-2:])} section"
 
     m = folium.Map(location=[31.235, 121.47], zoom_start=13, tiles=None, control_scale=True,
                    prefer_canvas=True, max_zoom=18)
@@ -451,7 +457,7 @@ if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "all"
     langs = {"zh": ["zh"], "en": ["en"]}.get(sys.argv[2] if len(sys.argv) > 2 else "both", ["zh", "en"])
     if what in ("all", "tiles"):
-        build_tiles()
+        build_tiles(force="--force" in sys.argv)
     if what in ("all", "preview"):
         for lg in langs:
             build_preview(lg)
