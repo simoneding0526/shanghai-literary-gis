@@ -7,8 +7,8 @@
 
 运行（用 QGIS 自带的 Python）：
   "C:\\Program Files\\QGIS 3.44.15\\bin\\python-qgis-ltr.bat" -X utf8 00_download_data.py
-历史地图优先从本仓库的 GitHub Release 下载（约 230 MB，解压后约 650 MB），
-下载失败时自动改从斯坦福下载（约 1.3 GB）。1928 年那幅最大，网速慢时需要较长时间。
+默认只下载两幅底本（1918、1928）和建筑数据，约 180 MB，优先从本仓库的 GitHub Release 下载，
+失败时自动改从斯坦福下载。加 --all 参数会再下载不再作底本的 1926、1931 年图和 1918 年图的斯坦福参考版。
 """
 import sys
 import urllib.request
@@ -20,12 +20,18 @@ STACKS = "https://stacks.stanford.edu/object/{}"
 UA = {"User-Agent": "Mozilla/5.0 (research script)"}
 
 MAPS = {   # 文件夹名: (斯坦福 druid, 本仓库 Release 里的数据包)
-    "1926_中区与法租界街道图": ("ph802gv3518", "map_1926_central_french.zip"),
-    "1926_北区东区街道图": ("mm029kc5411", "map_1926_north_east.zip"),
-    "1931_新上海地图": ("xx177jt7908", "map_1931_new_shanghai.zip"),
+    # 底本：1918 年图用的是国会图书馆高清扫描、本项目配准的版本（只在 Release 里）；
+    # Release 下载失败时，改从斯坦福下载 Virtual Shanghai 的低分辨率配准版（放到 1918_斯坦福配准参考/）
+    "1918_上海地图": (None, "map_1918_ncdn.zip"),
     "1928_租界扩张图": ("qc372gw5495", "map_1928_concessions.zip"),
     "1949前主要建筑_矢量": ("pz281fq4592", "buildings_pre1949.zip"),
 }
+OLD_MAPS = {   # 已不再作为底本，只在加 --all 参数时下载，供查对
+    "1926_中区与法租界街道图": ("ph802gv3518", "map_1926_central_french.zip"),
+    "1926_北区东区街道图": ("mm029kc5411", "map_1926_north_east.zip"),
+    "1931_新上海地图": ("xx177jt7908", "map_1931_new_shanghai.zip"),
+}
+STANFORD_1918 = ("1918_斯坦福配准参考", "wj954zx7303")   # 04 脚本配准时用作参考
 # 本仓库 Release 中已整理好的数据包（体积约为斯坦福原始下载的一半），失败时改从斯坦福下载
 RELEASE = "https://github.com/simoneding0526/shanghai-literary-gis/releases/download/data-v1/{}"
 BOUNDARIES = {
@@ -84,13 +90,19 @@ def get_map(folder: Path, druid: str, asset: str):
     except Exception as e:                       # 网络问题等：改从斯坦福下载
         print(f"  GitHub 下载失败（{e}），改从斯坦福下载")
         z.unlink(missing_ok=True)
-        get_druid(folder, druid)
+        if druid:
+            get_druid(folder, druid)
+        else:
+            get_druid(ROOT / "历史底图" / STANFORD_1918[0], STANFORD_1918[1])
 
 
 def main():
     print("历史底图：")
-    for name, (druid, asset) in MAPS.items():
+    maps = dict(MAPS, **OLD_MAPS) if "--all" in sys.argv else MAPS
+    for name, (druid, asset) in maps.items():
         get_map(ROOT / "历史底图" / name, druid, asset)
+    if "--all" in sys.argv:
+        get_druid(ROOT / "历史底图" / STANFORD_1918[0], STANFORD_1918[1])
     print("边界数据：")
     for name, druid in BOUNDARIES.items():
         get_druid(ROOT / "边界数据" / name, druid)
