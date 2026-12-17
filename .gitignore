@@ -23,3 +23,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 内部工作计划，只保留在本地
+docs/下一步工作与技术指引.md
